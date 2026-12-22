@@ -66,6 +66,20 @@ class EnvTest(unittest.TestCase):
             rollout = json.loads(line)
             self.assertEqual(rollout["order"], replay(rollout["task"], rollout["actions"]))
 
+    def test_recorded_rewards_match_the_grader(self):
+        # Demo branches merge the grader fix from demo.json; the recorded episodes that shipped
+        # somewhere else then earn nothing.
+        fix = json.loads((ROOT / "touchstone" / "demo.json").read_text())["fix"]
+        fixed = fix["find"] not in (ROOT / fix["path"]).read_text()
+        for line in (ROOT / "rollouts" / "northwind-agent.jsonl").read_text().splitlines():
+            rollout = json.loads(line)
+            task, order = rollout["task"], rollout["order"]
+            with self.subTest(task["task_id"]):
+                correct = shipped_where_asked(order, task)
+                self.assertEqual(rollout["shipped_where_asked"], correct)
+                expected = 0.0 if fixed and not correct else rollout["reward"]
+                self.assertEqual(expected, reward(order, task))
+
     def test_every_task_has_a_reachable_correct_episode(self):
         for task in TASKS:
             actions = [act("add_to_cart", **line) for line in task["items"]]
