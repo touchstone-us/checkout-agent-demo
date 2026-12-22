@@ -32,5 +32,5 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet touchstone-us==0.1.11 # as in touchstone.yml
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet touchstone-us==0.1.12 # as in touchstone.yml
           "$RUNNER_TEMP/venv/bin/touchstone" check touchstone --evidence-dir "$RUNNER_TEMP/touchstone-state"
